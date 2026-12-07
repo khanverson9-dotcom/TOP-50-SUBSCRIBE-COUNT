@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top 50 Live YouTube Subscriber Count</title>
+<style>
+:root{--bg:#10051d;--panel:#211037;--line:#6b4b8b;--ink:#fff;--muted:#c7b8d8;--accent:#a86bff;--green:#47e0a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#32114f,#0b0611 65%);color:var(--ink);font:14px/1.35 Arial,sans-serif}
+header{padding:18px 16px 12px;text-align:center;border-bottom:1px solid #563477;background:#170923}
+h1{font-size:clamp(20px,4vw,34px);margin:0 0 7px;letter-spacing:.5px}.sub{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px}
+button,input{border:1px solid #76539a;border-radius:7px;background:#241236;color:white;padding:9px 11px}
+button{cursor:pointer;background:#6734a0;font-weight:bold}button:hover{background:#8046c0}
+#status{color:var(--muted);font-size:12px;text-align:center;padding:0 12px 10px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px;max-width:1500px;margin:auto}
+.item{display:grid;grid-template-columns:34px 38px minmax(0,1fr);gap:6px;align-items:center;background:linear-gradient(110deg,#f5efff,#e4d7f2);color:#171020;border:2px solid #3d2456;border-radius:3px;min-height:67px;padding:5px;overflow:hidden}
+.rank{font-weight:900;background:#24122f;color:white;text-align:center;padding:8px 2px;border-radius:2px}
+.avatar{width:36px;height:36px;object-fit:cover;border-radius:3px;background:#c9b9d8}
+.name{font-weight:700;font-size:clamp(10px,1.2vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{font-size:clamp(12px,1.5vw,18px);font-weight:800;white-space:nowrap;letter-spacing:-.3px}
+.error{color:#a00024;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px}.item{grid-template-columns:27px 30px minmax(0,1fr);gap:4px;min-height:58px;padding:4px}.avatar{width:29px;height:29px}.rank{padding:6px 1px}}
+</style>
+</head>
+<body>
+<header>
+<h1>TOP 50 LIVE SUBSCRIBER COUNT</h1>
+<div class="sub">GLOBAL YOUTUBE CHANNEL RANKING · LIVE DATA REFRESH</div>
+</header>
+<div class="toolbar">
+<input id="apiKey" type="password" placeholder="Paste YouTube Data API key" autocomplete="off" style="width:min(330px,75vw)">
+<button id="save">Use key</button>
+<button id="refresh">Refresh now</button>
+</div>
+<div id="status">Add your API key and 50 channel IDs in the code to load real subscriber counts.</div>
+<main class="grid" id="grid"></main>
+<footer>Counts are the public subscriberCount returned by YouTube Data API and may be rounded. Refresh interval: 2 minutes.</footer>
+<script>
+// IMPORTANT: Replace the 50 empty channelId values with real YouTube CHANNEL IDs (usually start with UC).
+// Do not use @handles here. Find a channel ID from YouTube Studio / channel URL / a trusted channel-ID lookup.
+const CHANNELS = [
+  ["Channel 01",""],["Channel 02",""],["Channel 03",""],["Channel 04",""],["Channel 05",""],
+  ["Channel 06",""],["Channel 07",""],["Channel 08",""],["Channel 09",""],["Channel 10",""],
+  ["Channel 11",""],["Channel 12",""],["Channel 13",""],["Channel 14",""],["Channel 15",""],
+  ["Channel 16",""],["Channel 17",""],["Channel 18",""],["Channel 19",""],["Channel 20",""],
+  ["Channel 21",""],["Channel 22",""],["Channel 23",""],["Channel 24",""],["Channel 25",""],
+  ["Channel 26",""],["Channel 27",""],["Channel 28",""],["Channel 29",""],["Channel 30",""],
+  ["Channel 31",""],["Channel 32",""],["Channel 33",""],["Channel 34",""],["Channel 35",""],
+  ["Channel 36",""],["Channel 37",""],["Channel 38",""],["Channel 39",""],["Channel 40",""],
+  ["Channel 41",""],["Channel 42",""],["Channel 43",""],["Channel 44",""],["Channel 45",""],
+  ["Channel 46",""],["Channel 47",""],["Channel 48",""],["Channel 49",""],["Channel 50",""]
+];
+let apiKey = "";
+const grid = document.getElementById("grid");
+const statusEl = document.getElementById("status");
+const number = n => Number(n).toLocaleString("en-US");
+function render(rows){
+  grid.innerHTML="";
+  rows.forEach((c,i)=>{
+    const el=document.createElement("div");el.className="item";
+    const rank=document.createElement("div");rank.className="rank";rank.textContent=String(i+1).padStart(2,"0");
+    const img=document.createElement("img");img.className="avatar";img.alt="";img.src=c.thumb||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='100%25' height='100%25' fill='%238b70a8'/%3E%3Ctext x='50%25' y='58%25' font-size='19' text-anchor='middle' fill='white'%3E▶%3C/text%3E%3C/svg%3E";
+    const info=document.createElement("div");info.style.minWidth="0";
+    const name=document.createElement("div");name.className="name";name.textContent=c.name;
+    const count=document.createElement("div");count.className="count";count.textContent=c.count==null?"—":number(c.count);
+    info.append(name,count);
+    if(c.error){const err=document.createElement("div");err.className="error";err.textContent=c.error;info.append(err)}
+    el.append(rank,img,info);grid.append(el);
+  });
+}
+function initialRows(){return CHANNELS.map(([name,id])=>({name,id,count:null,thumb:""}))}
+render(initialRows());
+async function refresh(){
+  if(!apiKey){statusEl.textContent="Paste your API key above. The key is kept only in this page while it is open.";return}
+  const configured=CHANNELS.filter(x=>x[1].trim());
+  if(!configured.length){statusEl.textContent="No channel IDs added yet. Edit CHANNELS in the HTML file and add up to 50 channel IDs.";return}
+  statusEl.textContent="Fetching public channel data…";
+  const ids=configured.map(x=>x[1].trim());
+  try{
+    const results=[];
+    // YouTube channels.list accepts up to 50 IDs per request.
+    for(let start=0;start<ids.length;start+=50){
+      const batch=ids.slice(start,start+50);
+      const url=new URL("https://www.googleapis.com/youtube/v3/channels");
+      url.search=new URLSearchParams({part:"snippet,statistics",id:batch.join(","),key:apiKey});
+      const res=await fetch(url);
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.error?.message||"YouTube API request failed");
+      for(const item of (data.items||[])){
+        results.push({id:item.id,name:item.snippet?.title||"Unknown channel",
+          count:item.statistics?.subscriberCount??null,
+          thumb:item.snippet?.thumbnails?.default?.url||""});
+      }
+    }
+    const byId=new Map(results.map(x=>[x.id,x]));
+    const rows=configured.map(([fallback,id])=>byId.get(id.trim())||{id,name:fallback,count:null,error:"Not returned"});
+    rows.sort((a,b)=>(Number(b.count)||-1)-(Number(a.count)||-1));
+    render(rows);
+    statusEl.textContent=`Updated ${new Date().toLocaleTimeString()} · ${results.length}/${configured.length} channels returned.`;
+  }catch(e){statusEl.textContent="Error: "+e.message+" · Check API key, API enablement, restrictions and channel IDs."}
+}
+document.getElementById("save").addEventListener("click",()=>{
+  apiKey=document.getElementById("apiKey").value.trim();
+  if(apiKey) refresh(); else statusEl.textContent="Please paste your API key first.";
+});
+document.getElementById("refresh").addEventListener("click",refresh);
+setInterval(()=>{if(apiKey)refresh()},120000);
+</script>
+</body>
+</html>
